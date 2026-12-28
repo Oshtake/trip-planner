@@ -1276,7 +1276,7 @@ body {
       <div class="log-block">
         <div class="log-hdr" id="lhdr-flights">✈ </div>
         <table class="log-table"><thead><tr>
-          <th id="fth-0"></th><th id="fth-1"></th><th id="fth-2"></th><th id="fth-3"></th><th id="fth-4"></th><th id="fth-5"></th><th id="fth-6"></th><th id="fth-7"></th><th></th>
+          <th id="fth-0"></th><th id="fth-1"></th><th id="fth-2"></th><th id="fth-3"></th><th id="fth-4"></th><th id="fth-5"></th><th id="fth-6"></th><th id="fth-7"></th><th id="fth-8"></th><th></th>
         </tr></thead><tbody id="flights-tbody"></tbody></table>
         <button class="btn-add-row" id="btn-add-flight" onclick="addFlight()"></button>
       </div>
@@ -2072,10 +2072,10 @@ function renderF(t) {
     <td colspan="2"><span class="auto-link">Day ${r.dayNum}</span>${esc(r.text)}</td>
     <td></td>
     <td>${esc(r.time)}</td>
-    <td></td><td></td>
+    <td></td><td></td><td></td>
     <td></td>
     <td></td>
-  </tr>`).join('') : `<tr><td colspan="9" style="padding:10px 13px;font-size:11px;color:var(--text3);font-style:italic">${l.no_flight_auto||'No flights in schedule yet'}</td></tr>`;
+  </tr>`).join('') : `<tr><td colspan="10" style="padding:10px 13px;font-size:11px;color:var(--text3);font-style:italic">${l.no_flight_auto||'No flights in schedule yet'}</td></tr>`;
 
   // manual section
   const manualHTML = (t.flights||[]).map((f,i)=>`<tr>
@@ -2086,20 +2086,21 @@ function renderF(t) {
     <td><span class="ec" contenteditable onblur="upLog('flights',${i},'dep',this.innerText)">${esc(f.dep)}</span></td>
     <td><span class="ec" contenteditable onblur="upLog('flights',${i},'arr',this.innerText)">${esc(f.arr)}</span></td>
     <td><span class="ec" contenteditable onblur="upLog('flights',${i},'flightNum',this.innerText)">${esc(f.flightNum)}</span></td>
+    <td><span class="ec" contenteditable style="font-family:var(--mono)" onblur="upLog('flights',${i},'price',this.innerText)">${esc(f.price||'')}</span></td>
     <td><span class="ec" contenteditable style="min-width:60px" onblur="upLog('flights',${i},'notes',this.innerText)">${esc(f.notes)}</span></td>
     <td><button class="btn btn-xs btn-danger" onclick="delLog('flights',${i})">✕</button></td>
   </tr>`).join('');
 
   const tbody = document.getElementById('flights-tbody');
   tbody.innerHTML =
-    `<tr class="log-auto-section"><td colspan="9" style="padding:0">
+    `<tr class="log-auto-section"><td colspan="10" style="padding:0">
       <div class="log-auto-hdr">
         <span class="log-auto-label">↑ From schedule (auto)</span>
         <button class="btn btn-xs btn-ghost" onclick="renderLogistics()" style="font-size:9px">↺ Sync</button>
       </div>
       <table style="width:100%;border-collapse:collapse">${autoHTML}</table>
     </td></tr>` +
-    `<tr><td colspan="9" style="padding:0"><span class="log-manual-label">Manual entries</span></td></tr>` +
+    `<tr><td colspan="10" style="padding:0"><span class="log-manual-label">Manual entries</span></td></tr>` +
     manualHTML;
 }
 function getAutoTransfers(t) {
@@ -2235,7 +2236,7 @@ function delLog(arr,i) {
 }
 function addFlight() {
   const t=getActive();if(!t)return;
-  t.flights.push({date:'',from:'TLV',to:'',carrier:'',dep:'',arr:'',flightNum:'',notes:''});
+  t.flights.push({date:'',from:'TLV',to:'',carrier:'',dep:'',arr:'',flightNum:'',price:'',notes:''});
   persist(); renderF();
 }
 function addTransfer() {
@@ -2503,16 +2504,16 @@ function doExport() {
 
   // ── SHEET 3: FLIGHTS ─────────────────────────────────────────
   const wsF = {};
-  const FCOLS = ['Date','From','To','Carrier','Departure','Arrival','Flight #','Notes'];
+  const FCOLS = ['Date','From','To','Carrier','Departure','Arrival','Flight #','Price','Notes'];
   FCOLS.forEach((h,ci) => EX.setCell(wsF, 0, ci, EX.hdr(h)));
   (t.flights||[]).forEach((f, fi) => {
     const alt = fi%2===0;
-    [f.date,f.from,f.to,f.carrier,f.dep,f.arr,f.flightNum,f.notes].forEach((v,ci)=>{
+    [f.date,f.from,f.to,f.carrier,f.dep,f.arr,f.flightNum,f.price,f.notes].forEach((v,ci)=>{
       EX.setCell(wsF, fi+1, ci, EX.cell(v||'', alt));
     });
   });
-  EX.updateRange(wsF, (t.flights||[]).length, 7);
-  wsF['!cols'] = [{wch:13},{wch:8},{wch:8},{wch:14},{wch:10},{wch:10},{wch:12},{wch:28}];
+  EX.updateRange(wsF, (t.flights||[]).length, 8);
+  wsF['!cols'] = [{wch:13},{wch:8},{wch:8},{wch:14},{wch:10},{wch:10},{wch:12},{wch:10},{wch:28}];
   XLSX.utils.book_append_sheet(wb, wsF, 'Flights');
 
   // ── SHEET 4: TRANSFERS ───────────────────────────────────────
@@ -2583,7 +2584,7 @@ const LANGS = {
     // logistics
     lhdr_flights:    '✈ טיסות',
     lhdr_transfers:  '🚗 מוניות / העברות',
-    fth: ['תאריך','מוצא','יעד','חברה','יציאה','הגעה','טיסה #','הערות'],
+    fth: ['תאריך','מוצא','יעד','חברה','יציאה','הגעה','טיסה #','מחיר','הערות'],
     tth: ['תאריך','שעה','מאיפה','לאן','סוג','ספק','עלות','הערות'],
     btn_add_flight:   '+ הוסף טיסה',
     btn_add_transfer: '+ הוסף העברה',
@@ -2704,7 +2705,7 @@ const LANGS = {
     no_sched:        'Select an active trip from the "Trips" tab',
     lhdr_flights:    '✈ Flights',
     lhdr_transfers:  '🚗 Taxis / Transfers',
-    fth: ['Date','From','To','Carrier','Departure','Arrival','Flight #','Notes'],
+    fth: ['Date','From','To','Carrier','Departure','Arrival','Flight #','Price','Notes'],
     tth: ['Date','Time','From','To','Type','Vendor','Cost','Notes'],
     btn_add_flight:   '+ Add Flight',
     btn_add_transfer: '+ Add Transfer',
@@ -3190,7 +3191,7 @@ function runValidation(t) {
   const issues=[], warnings=[], passed=[];
 
   // Flights
-  const flights = (t.flights||[]);
+  const flights = (t.flights||[]).filter(f=>f.date); // rows without a date are not real flights yet
   const hasOutbound = flights.some(f=>f.date<=t.start||f.date===t.start);
   const hasReturn   = flights.some(f=>f.date>=t.end||f.date===t.end);
   if (hasOutbound) passed.push({txt:'Outbound flight exists', cat:'flight'});
@@ -3448,6 +3449,11 @@ function addCheckItem(tid) {
 function getTripStatus(t) { return runValidation(t).status; }
 
 // ── BUDGET ────────────────────────────────────────────────────
+// Accepts free text such as "450", "$1,200" or "450,50"
+function parsePrice(v) {
+  const s = String(v||'').replace(/[^\d.,]/g,'').replace(/,(\d{1,2})$/,'.$1').replace(/,/g,'');
+  return parseFloat(s) || 0;
+}
 function renderBudget() {
   const t = getActive();
   document.getElementById('no-budget').style.display = t ? 'none' : '';
@@ -3457,11 +3463,18 @@ function renderBudget() {
   if (!t.budget) t.budget = { limit: 0, currency: 'USD', expenses: [] };
   const b = t.budget;
 
-  const autoExp = (t.transfers||[]).filter(r => r.cost && parseFloat(r.cost) > 0).map(r => ({
+  const flightExp = (t.flights||[]).filter(f => parsePrice(f.price) > 0).map(f => ({
+    desc: `✈ ${(f.from && f.to) ? `${f.from} → ${f.to}` : (f.flightNum || f.carrier || (curLang==='he'?'טיסה':'Flight'))}`,
+    amount: parsePrice(f.price),
+    date: f.date || ''
+  }));
+  const transferExp = (t.transfers||[]).filter(r => r.cost && parseFloat(r.cost) > 0).map(r => ({
     desc: (r.from && r.to) ? `${r.from} → ${r.to}` : (r.type || 'Transfer'),
     amount: parseFloat(r.cost) || 0,
     date: r.date || ''
   }));
+
+  const autoExp = [...flightExp, ...transferExp];
 
   const manualTotal = (b.expenses||[]).reduce((s,e) => s + (parseFloat(e.amount)||0), 0);
   const autoTotal   = autoExp.reduce((s,e) => s + e.amount, 0);
@@ -3479,7 +3492,7 @@ function renderBudget() {
         <td style="font-family:var(--mono)">${cur} ${e.amount.toFixed(2)}</td>
         <td></td>
       </tr>`).join('')
-    : `<tr><td colspan="4" style="padding:10px 13px;font-size:11px;color:var(--text3);font-style:italic">No transfer costs yet — add cost in Logistics tab</td></tr>`;
+    : `<tr><td colspan="4" style="padding:10px 13px;font-size:11px;color:var(--text3);font-style:italic">${curLang==='he'?'אין עדיין מחירי טיסות או העברות — אפשר להוסיף בטאב לוגיסטיקה':'No flight or transfer costs yet — add them in the Logistics tab'}</td></tr>`;
 
   const manualRows = (b.expenses||[]).map((e,i) => `<tr>
     <td><span class="ec" contenteditable onblur="upBudgetExp(${i},'date',this.innerText)">${esc(e.date||'')}</span></td>
@@ -3530,7 +3543,7 @@ function renderBudget() {
         <tbody>
           <tr class="log-auto-section"><td colspan="4" style="padding:0">
             <div class="log-auto-hdr">
-              <span class="log-auto-label">↑ ${curLang==='he'?'מהעברות (אוטומטי)':'From Transfers (auto)'}</span>
+              <span class="log-auto-label">↑ ${curLang==='he'?'מטיסות והעברות (אוטומטי)':'From Flights & Transfers (auto)'}</span>
             </div>
             <table style="width:100%;border-collapse:collapse">${autoRows}</table>
           </td></tr>
