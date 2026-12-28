@@ -1327,11 +1327,15 @@ body {
 <div class="modal">
   <button class="modal-x" onclick="cm('m-new')">✕</button>
   <div class="modal-title" id="m-new-title"></div>
+  <div style="display:flex;gap:6px;margin-bottom:13px">
+    <button type="button" class="btn btn-sm btn-dark" id="nt-kind-work" onclick="setTripKind('work')"></button>
+    <button type="button" class="btn btn-sm btn-ghost" id="nt-kind-vacation" onclick="setTripKind('vacation')"></button>
+  </div>
   <div class="fr"><label id="lbl-trip-name"></label>
     <input id="nt-name" placeholder="Vietnam May 2025 — Casla">
   </div>
-  <div class="g2">
-    <div class="fr"><label id="lbl-site"></label>
+  <div class="g2" id="nt-site-dest">
+    <div class="fr" id="nt-site-fr"><label id="lbl-site"></label>
       <select id="nt-site">
         <option value="casla">Casla Quartz</option>
         <option value="fasa">Fasa</option>
@@ -1347,6 +1351,7 @@ body {
         <option>India 🇮🇳</option>
         <option id="dest-other-opt"></option>
       </select>
+      <input id="nt-dest-free" style="display:none">
     </div>
   </div>
   <div class="g2">
@@ -1412,7 +1417,7 @@ function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function cm(id) { document.getElementById(id).classList.add('hidden'); }
 function om(id) { document.getElementById(id).classList.remove('hidden'); }
 
-function mkDays(start, end) {
+function mkDays(start, end, kind) {
   const out = []; let cur = new Date(start+'T00:00:00Z'), i = 1;
   const EO = new Date(end+'T00:00:00Z');
   const l = L();
@@ -1420,7 +1425,7 @@ function mkDays(start, end) {
     const iso = cur.toISOString().slice(0,10);
     const dow = cur.getUTCDay();
     const isSat = dow === 6;
-    out.push({ date:iso, dayNum:i, dayLabel: isSat ? l.sat_label : `${l.day_prefix} ${l.day_names[dow]}`, goal:'', hotel:'', dayType: isSat?'free':'work', entries:[] });
+    out.push({ date:iso, dayNum:i, dayLabel: isSat ? l.sat_label : `${l.day_prefix} ${l.day_names[dow]}`, goal:'', hotel:'', dayType: (isSat||kind==='vacation')?'free':'work', entries:[] });
     cur.setUTCDate(cur.getUTCDate()+1); i++;
   }
   return out;
@@ -1560,12 +1565,12 @@ function renderTrips() {
         <button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();cloneTrip('${t.id}')" title="${l.clone_title}">⎘</button>
         <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();deleteTrip('${t.id}')">✕</button>
       </div>
-      <div class="tcard-tag" style="background:${col}18;color:${col};cursor:pointer" title="${l.edit_site_title||'Click to edit'}" onclick="event.stopPropagation();editSite('${t.id}')">${t.site.toUpperCase()} ✎</div>
+      ${t.kind==='vacation' ? `<div class="tcard-tag" style="background:#2d6a2d18;color:#2d6a2d">${l.kind_vacation}</div>` : `<div class="tcard-tag" style="background:${col}18;color:${col};cursor:pointer" title="${l.edit_site_title||'Click to edit'}" onclick="event.stopPropagation();editSite('${t.id}')">${t.site.toUpperCase()} ✎</div>`}
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
         <div class="tcard-name" style="margin:0">${esc(t.name)}</div>
         <span class="status-badge ${getTripStatus(t)}">${getTripStatus(t)==='ready'?'🟢 Ready':getTripStatus(t)==='planning'?'🟡 Planning':'🔴 Incomplete'}</span>
       </div>
-      <div class="tcard-meta">${t.start} → ${t.end} · ${l.days_label(t.days.length)} · ${t.dest||''}</div>
+      <div class="tcard-meta">${t.start} → ${t.end} · ${l.days_label(t.days.length)} · ${esc(t.dest)}</div>
       ${t.notes?`<div class="tcard-note">${esc(t.notes)}</div>`:''}
     </div>`;
   }).join('')}</div>`;
@@ -1588,6 +1593,21 @@ function deleteTrip(id) {
 }
 
 // ── NEW TRIP MODAL ────────────────────────────────────────────
+let _tripKind = 'work'; // 'work' | 'vacation'
+
+function setTripKind(kind) {
+  _tripKind = kind;
+  const vac = kind === 'vacation';
+  document.getElementById('nt-kind-work').className     = `btn btn-sm ${vac?'btn-ghost':'btn-dark'}`;
+  document.getElementById('nt-kind-vacation').className = `btn btn-sm ${vac?'btn-dark':'btn-ghost'}`;
+  document.getElementById('nt-site-fr').style.display   = vac ? 'none' : '';
+  document.getElementById('nt-dest').style.display      = vac ? 'none' : '';
+  document.getElementById('nt-dest-free').style.display = vac ? '' : 'none';
+  document.getElementById('nt-site-dest').style.gridTemplateColumns = vac ? '1fr' : '';
+  document.getElementById('nt-name').placeholder  = vac ? L().vac_name_ph  : 'Vietnam May 2025 — Casla';
+  document.getElementById('nt-notes').placeholder = vac ? L().vac_notes_ph : L().m_new_notes_ph;
+}
+
 function openNewTrip() {
   const sel = document.getElementById('nt-copy');
   sel.innerHTML = `<option value="">${L().m_new_copy_def}</option>` +
@@ -1596,7 +1616,8 @@ function openNewTrip() {
     document.getElementById('copy-hint').style.display = sel.value ? '' : 'none';
   };
   document.getElementById('copy-hint').style.display = 'none';
-  ['nt-name','nt-notes'].forEach(id=>document.getElementById(id).value='');
+  setTripKind('work');
+  ['nt-name','nt-notes','nt-dest-free'].forEach(id=>document.getElementById(id).value='');
   const today = new Date().toISOString().slice(0,10);
   document.getElementById('nt-start').value = today;
   document.getElementById('nt-end').value   = today;
@@ -1609,8 +1630,10 @@ let _dsSetup = {};
 
 function doCreateTrip() {
   const name     = document.getElementById('nt-name').value.trim();
-  const site     = document.getElementById('nt-site').value;
-  const dest     = document.getElementById('nt-dest').value;
+  const kind     = _tripKind;
+  const vac      = kind === 'vacation';
+  const site     = vac ? '' : document.getElementById('nt-site').value;
+  const dest     = vac ? document.getElementById('nt-dest-free').value.trim() : document.getElementById('nt-dest').value;
   const start    = document.getElementById('nt-start').value;
   const end      = document.getElementById('nt-end').value;
   const notes    = document.getElementById('nt-notes').value.trim();
@@ -1625,7 +1648,7 @@ function doCreateTrip() {
   if (copyFrom) {
     const src = S.trips.find(t=>t.id===copyFrom);
     if (src) {
-      const newDays = mkDays(start, end);
+      const newDays = mkDays(start, end, kind);
       newDays.forEach((d,i) => {
         if (i < src.days.length) {
           d.goal    = src.days[i].goal;
@@ -1634,7 +1657,7 @@ function doCreateTrip() {
         }
       });
       const trip = {
-        id: uid(), name, site, dest, start, end, notes,
+        id: uid(), name, kind, site, dest, start, end, notes,
         days: newDays,
         categories: JSON.parse(JSON.stringify(src.categories || DEFAULT_CATS)),
         flights:    JSON.parse(JSON.stringify(src.flights    || [])),
@@ -1649,8 +1672,8 @@ function doCreateTrip() {
 
   // ── NEW PATH → day wizard ──
   const cats = DEFAULT_CATS();
-  _pending = { id:uid(), name, site, dest, start, end, notes,
-               days: mkDays(start,end), categories:cats, flights:[], transfers:[] };
+  _pending = { id:uid(), name, kind, site, dest, start, end, notes,
+               days: mkDays(start,end,kind), categories:cats, flights:[], transfers:[] };
   openDayWizard();
 }
 
@@ -1992,7 +2015,7 @@ function resequenceDays(t) {
 
 function addDayBefore(tid, di) {
   const t=S.trips.find(x=>x.id===tid); if(!t)return;
-  const newDay = { id:uid(), date:'', dayNum:0, dayLabel:'', goal:'', hotel:'', dayType:'work', entries:[] };
+  const newDay = { id:uid(), date:'', dayNum:0, dayLabel:'', goal:'', hotel:'', dayType: t.kind==='vacation'?'free':'work', entries:[] };
   t.days.splice(di, 0, newDay);
   resequenceDays(t);
   persist(); renderSchedule();
@@ -2013,7 +2036,7 @@ function addDayAfter(tid, di) {
     date: newDate,
     dayNum: 0,
     dayLabel: isSat ? l.sat_label : `${l.day_prefix} ${l.day_names[dow]}`,
-    goal: '', hotel: '', dayType: isSat?'free':'work', entries: []
+    goal: '', hotel: '', dayType: (isSat||t.kind==='vacation')?'free':'work', entries: []
   };
   t.days.splice(di+1, 0, newDay);
   resequenceDays(t);
@@ -2589,6 +2612,11 @@ const LANGS = {
     btn_add_transfer: '+ הוסף העברה',
     // modal new
     m_new_title:   'נסיעה חדשה',
+    kind_work:     '🏭 עבודה',
+    kind_vacation: '🌴 חופשה',
+    vac_name_ph:   'סופ״ש ברומא',
+    vac_dest_ph:   'לאן? למשל רומא, איטליה',
+    vac_notes_ph:  'רעיונות, תקציב...',
     m_new_cancel:  'ביטול',
     m_new_confirm: 'צור נסיעה →',
     m_new_name_lbl:'שם הנסיעה',
@@ -2709,6 +2737,11 @@ const LANGS = {
     btn_add_flight:   '+ Add Flight',
     btn_add_transfer: '+ Add Transfer',
     m_new_title:   'New Trip',
+    kind_work:     '🏭 Work',
+    kind_vacation: '🌴 Vacation',
+    vac_name_ph:   'Weekend in Rome',
+    vac_dest_ph:   'Where to? e.g. Rome, Italy',
+    vac_notes_ph:  'Ideas, budget...',
     m_new_cancel:  'Cancel',
     m_new_confirm: 'Create Trip →',
     m_new_name_lbl:'Trip Name',
@@ -2905,6 +2938,10 @@ function applyLang() {
   if(copyDef) copyDef.textContent = l.m_new_copy_def;
   const ntNotes = document.getElementById('nt-notes');
   if(ntNotes) ntNotes.placeholder = l.m_new_notes_ph;
+  set('nt-kind-work',     l.kind_work);
+  set('nt-kind-vacation', l.kind_vacation);
+  document.getElementById('nt-dest-free').placeholder = l.vac_dest_ph;
+  setTripKind(_tripKind);
   const clBtn = document.getElementById('tab-btn-checklist');
   if(clBtn) clBtn.textContent = curLang==='he' ? '✅ צ׳קליסט' : '✅ Checklist';
   const budgetBtn = document.getElementById('tab-btn-budget');
@@ -2967,7 +3004,7 @@ function exportPDF() {
   hdr.className = 'pdf-doc-header pdf-only';
   hdr.innerHTML =
     '<div class="pdf-doc-title">' + (t.name || 'Trip Schedule') + '</div>' +
-    '<div class="pdf-doc-meta">' + meta + '</div>';
+    '<div class="pdf-doc-meta">' + esc(meta) + '</div>';
   schedArea.insertBefore(hdr, schedArea.firstChild);
 
   // Switch to schedule tab silently for print
