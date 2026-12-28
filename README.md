@@ -6,6 +6,7 @@ Built with vanilla HTML/CSS/JavaScript — no server, no install, no dependencie
 ## Features
 
 - **Multi-trip management** — create, clone, and switch between trips
+- **Weekend comparison** — enter weekend options by hand and rank them by fare, vacation days or time at the destination
 - **Daily schedule** — drag-and-drop timeline with activity categories
 - **Logistics** — flights, transfers, and hotel tracking with auto-sync from the schedule
 - **Gantt chart** — visual overview of logistics and day types across the trip

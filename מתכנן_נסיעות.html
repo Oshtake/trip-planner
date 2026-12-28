@@ -1142,7 +1142,7 @@ body {
   /* layout */
   .main { padding: 0 !important; max-width: 100% !important; }
   .section { display: block !important; }
-  #tab-trips, #tab-logistics, #tab-gantt, #tab-cats { display: none !important; }
+  #tab-trips, #tab-weekends, #tab-logistics, #tab-gantt, #tab-cats { display: none !important; }
   #tab-schedule { display: block !important; }
 
   /* PDF header */
@@ -1212,6 +1212,34 @@ body {
 
 .pdf-only { display: none; }
 
+/* ── WEEKENDS ── */
+.wk-form { padding: 16px 18px 4px; }
+.wk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 12px; }
+.wk-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 13px; }
+.wk-error { color: var(--danger); font-size: 12px; font-weight: 600; }
+.wk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; font-size: 12px; color: var(--text2); }
+.wk-bar label { display: inline-flex; align-items: center; gap: 6px; }
+.wk-bar select, .wk-bar input[type=time] { padding: 5px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px; font-family: var(--sans); color: var(--text); background: var(--surface); }
+.wk-assume { margin: 0 0 16px; }
+.wk-assume summary { cursor: pointer; font-weight: 700; }
+.wk-assume ul { margin: 8px 18px; }
+.wk-assume .wk-bar { margin: 10px 0 4px; }
+#tab-weekends .log-table th, #tab-weekends .log-table td { text-align: start; }
+.wk-rank { font-weight: 900; font-size: 15px; color: var(--accent); }
+.wk-price { font-weight: 800; font-size: 14px; white-space: nowrap; }
+.wk-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.wk-warn { font-size: 11px; color: var(--danger); margin-top: 3px; }
+.wk-row-acts { white-space: nowrap; }
+@media (max-width: 640px) {
+  .wk-grid { grid-template-columns: 1fr 1fr; }
+  .wk-grid input { min-width: 0; }
+  .wk-table thead { display: none; }
+  .wk-table, .wk-table tbody { display: block; }
+  .wk-table tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .wk-table td { display: flex; gap: 10px; padding: 4px 0; border: none; }
+  .wk-table td[data-label]::before { content: attr(data-label); flex: 0 0 92px; color: var(--text2); font-size: 11px; }
+}
+
 @media (max-width: 640px) {
   .hdr { padding: 0 14px; }
   .main { padding: 14px; }
@@ -1247,6 +1275,7 @@ body {
 <!-- TABS -->
 <div class="tabs">
   <button class="tab active" data-tab="trips" onclick="showTab('trips')" id="tab-btn-trips"></button>
+  <button class="tab"        data-tab="weekends" onclick="showTab('weekends')" id="tab-btn-weekends"></button>
   <button class="tab"        data-tab="schedule" onclick="showTab('schedule')" id="tab-btn-schedule"></button>
   <button class="tab"        data-tab="logistics" onclick="showTab('logistics')" id="tab-btn-logistics"></button>
   <button class="tab"        data-tab="gantt" onclick="showTab('gantt')" id="tab-btn-gantt"></button>
@@ -1260,6 +1289,36 @@ body {
   <div class="section active" id="tab-trips">
     <div id="trips-area"></div>
     <div style="text-align:center"><button class="btn btn-dark" id="btn-create-trip-main" onclick="openNewTrip()"></button></div>
+  </div>
+
+  <div class="section" id="tab-weekends">
+    <form class="log-block" id="wk-form" onsubmit="saveWeekend(event)" novalidate>
+      <div class="log-hdr" id="wk-form-title"></div>
+      <div class="wk-form">
+        <div class="wk-grid">
+          <div class="fr"><label for="wk-dest" id="wk-lbl-dest"></label><input id="wk-dest" maxlength="80"></div>
+          <div class="fr"><label for="wk-price" id="wk-lbl-price"></label><input id="wk-price" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="fr"><label for="wk-vac" id="wk-lbl-vac"></label><input id="wk-vac" type="number" min="0" step="0.5" inputmode="decimal"></div>
+          <div class="fr"><label for="wk-notes" id="wk-lbl-notes"></label><input id="wk-notes" maxlength="200"></div>
+        </div>
+        <div class="wk-grid">
+          <div class="fr"><label for="wk-start" id="wk-lbl-start"></label><input id="wk-start" type="date"></div>
+          <div class="fr"><label for="wk-end" id="wk-lbl-end"></label><input id="wk-end" type="date"></div>
+        </div>
+        <div class="wk-grid">
+          <div class="fr"><label for="wk-outDep" id="wk-lbl-outDep"></label><input id="wk-outDep" type="time"></div>
+          <div class="fr"><label for="wk-outArr" id="wk-lbl-outArr"></label><input id="wk-outArr" type="time"></div>
+          <div class="fr"><label for="wk-retDep" id="wk-lbl-retDep"></label><input id="wk-retDep" type="time"></div>
+          <div class="fr"><label for="wk-retArr" id="wk-lbl-retArr"></label><input id="wk-retArr" type="time"></div>
+        </div>
+        <div class="wk-actions">
+          <button type="submit" class="btn btn-dark" id="wk-save"></button>
+          <button type="button" class="btn btn-ghost" id="wk-cancel" onclick="resetWeekendForm()"></button>
+          <span class="wk-error" id="wk-error" role="alert"></span>
+        </div>
+      </div>
+    </form>
+    <div id="weekends-area"></div>
   </div>
 
   <div class="section" id="tab-schedule">
@@ -1475,7 +1534,7 @@ function showTab(name) {
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
   document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');
-  ({trips:renderTrips,schedule:renderSchedule,logistics:renderLogistics,gantt:renderGantt,cats:renderCats,calendar:renderCalendar,checklist:renderChecklist,budget:renderBudget}[name]||renderTrips)();
+  ({trips:renderTrips,weekends:renderWeekends,schedule:renderSchedule,logistics:renderLogistics,gantt:renderGantt,cats:renderCats,calendar:renderCalendar,checklist:renderChecklist,budget:renderBudget}[name]||renderTrips)();
 }
 
 // ── UPDATE HEADER ─────────────────────────────────────────────
@@ -2572,6 +2631,7 @@ const LANGS = {
     btn_export:   '⬇ Excel',
     // tabs
     tab_trips:    'נסיעות',
+    tab_weekends: '🌴 סופי שבוע',
     tab_schedule: 'לוז יומי',
     tab_logistics:'לוגיסטיקה',
     tab_gantt:    'גאנט',
@@ -2580,6 +2640,31 @@ const LANGS = {
     btn_create_main: '+ צור נסיעה חדשה',
     no_trip:         'בחר נסיעה פעילה',
     no_sched:        'בחר נסיעה פעילה מטאב "נסיעות"',
+    // weekends
+    wk: {
+      add_title: 'הוספת סוף שבוע', edit_title: 'עריכת סוף שבוע',
+      fields: {dest:'יעד', price:'מחיר טיסה הלוך-חזור לאדם', vac:'ימי חופש (ריק = חישוב)', notes:'הערות',
+               start:'תאריך טיסת הלוך', end:'תאריך טיסת חזור',
+               outDep:'הלוך: המראה', outArr:'הלוך: נחיתה', retDep:'חזור: המראה', retArr:'חזור: נחיתה'},
+      add: '+ הוסף להשוואה', save: 'שמור שינויים', cancel: 'ביטול', edit: 'עריכה', del: 'מחיקה',
+      del_confirm: n => `למחוק את "${n}"?`,
+      err_dest: 'צריך למלא יעד', err_dates: 'צריך למלא תאריכי הלוך וחזור',
+      err_order: 'טיסת החזור חייבת להיות אחרי טיסת ההלוך', err_num: 'מחיר וימי חופש חייבים להיות מספר חיובי או 0',
+      empty: 'עדיין אין סופי שבוע להשוואה', empty_sub: 'הוסף כמה אפשרויות למעלה, והזולה ביותר תופיע ראשונה',
+      sort: 'מיון לפי', sorts: {price:'מחיר (הזול ראשון)', vac:'ימי חופש (המעט ראשון)', stay:'זמן ביעד (הארוך ראשון)', date:'תאריך (הקרוב ראשון)'},
+      currency: 'מטבע לכל המחירים',
+      th: ['#','יעד','תאריכים','מחיר לאדם','ימי חופש','טיסת הלוך','טיסת חזור','זמן ביעד',''],
+      cheapest: 'הכי זול', no_price: 'חסר מחיר', manual: 'הוזן ידנית', no_times: 'חסרות שעות',
+      dep: 'המראה', arr: 'נחיתה', next_day: '(למחרת)',
+      stay: h => `${h} שעות`, nights: n => n===1 ? 'לילה אחד' : `${n} לילות`,
+      not_weekend: 'לא נראה כמו סוף שבוע',
+      assume: 'ההנחות שלי בחישוב (אפשר לשנות)',
+      assume_list: ['סוף שבוע = נסיעה שכוללת שבת ועד 4 לילות. נסיעה אחרת מקבלת סימון, אבל נשארת בהשוואה.',
+                    'ימי עבודה הם ראשון עד חמישי. חגים לא מחושבים, ובמקרה כזה אפשר להזין ימי חופש ידנית.',
+                    'שעת נחיתה מוקדמת משעת ההמראה נחשבת כנחיתה למחרת. כל השעות מקומיות.',
+                    'כשחסרה שעת טיסה, יום הטיסה נספר כיום חופש מלא אם הוא יום עבודה.'],
+      fri: 'גם שישי הוא יום עבודה', late: 'המראה מהשעה הזו לא עולה יום חופש', early: 'נחיתה בארץ עד השעה הזו לא עולה יום חופש',
+    },
     // logistics
     lhdr_flights:    '✈ טיסות',
     lhdr_transfers:  '🚗 מוניות / העברות',
@@ -2695,6 +2780,32 @@ const LANGS = {
     btn_lang:     'HE',
     btn_export:   '⬇ Excel',
     tab_trips:    'Trips',
+    tab_weekends: '🌴 Weekends',
+    // weekends
+    wk: {
+      add_title: 'Add a weekend', edit_title: 'Edit weekend',
+      fields: {dest:'Destination', price:'Round-trip fare per person', vac:'Vacation days (blank = auto)', notes:'Notes',
+               start:'Outbound flight date', end:'Return flight date',
+               outDep:'Outbound: departs', outArr:'Outbound: lands', retDep:'Return: departs', retArr:'Return: lands'},
+      add: '+ Add to comparison', save: 'Save changes', cancel: 'Cancel', edit: 'Edit', del: 'Delete',
+      del_confirm: n => `Delete "${n}"?`,
+      err_dest: 'Enter a destination', err_dates: 'Enter both flight dates',
+      err_order: 'The return flight must be after the outbound flight', err_num: 'Fare and vacation days must be 0 or more',
+      empty: 'No weekends to compare yet', empty_sub: 'Add a few options above and the cheapest will be listed first',
+      sort: 'Sort by', sorts: {price:'Price (cheapest first)', vac:'Vacation days (fewest first)', stay:'Time there (longest first)', date:'Date (soonest first)'},
+      currency: 'Currency for all fares',
+      th: ['#','Destination','Dates','Fare per person','Vacation days','Outbound','Return','Time there',''],
+      cheapest: 'Cheapest', no_price: 'No price', manual: 'Entered by hand', no_times: 'Times missing',
+      dep: 'Departs', arr: 'Lands', next_day: '(next day)',
+      stay: h => `${h} hours`, nights: n => n===1 ? '1 night' : `${n} nights`,
+      not_weekend: 'Does not look like a weekend',
+      assume: 'Assumptions behind the numbers (adjustable)',
+      assume_list: ['A weekend is a trip that includes a Saturday and lasts up to 4 nights. Other trips are flagged but stay in the comparison.',
+                    'Workdays are Sunday to Thursday. Holidays are not counted; enter vacation days by hand for those.',
+                    'A landing time earlier than the departure time means landing the next day. All times are local.',
+                    'If a flight time is missing, that flight day costs a full vacation day when it is a workday.'],
+      fri: 'Friday is also a workday', late: 'Departing from this time costs no vacation day', early: 'Landing home by this time costs no vacation day',
+    },
     tab_schedule: 'Schedule',
     tab_logistics:'Logistics',
     tab_gantt:    'Gantt',
@@ -2827,6 +2938,7 @@ function applyLang() {
   set('btn-lang',            l.btn_lang);
   set('btn-export',          l.btn_export);
   set('tab-btn-trips',       l.tab_trips);
+  set('tab-btn-weekends',    l.tab_weekends);
   set('tab-btn-schedule',    l.tab_schedule);
   set('tab-btn-logistics',   l.tab_logistics);
   set('tab-btn-gantt',       l.tab_gantt);
@@ -2918,7 +3030,7 @@ function applyLang() {
   const activeTab = document.querySelector('.tab.active');
   if(activeTab) {
     const tabName = activeTab.getAttribute('data-tab');
-    ({trips:renderTrips,schedule:renderSchedule,logistics:renderLogistics,gantt:renderGantt,cats:renderCats,calendar:renderCalendar,checklist:renderChecklist,budget:renderBudget}[tabName]||renderTrips)();
+    ({trips:renderTrips,weekends:renderWeekends,schedule:renderSchedule,logistics:renderLogistics,gantt:renderGantt,cats:renderCats,calendar:renderCalendar,checklist:renderChecklist,budget:renderBudget}[tabName]||renderTrips)();
   }
 }
 
@@ -3169,7 +3281,10 @@ function restoreJSON(event) {
         alert('Invalid backup file'); return;
       }
       if (!confirm(`Restore ${parsed.trips.length} trip(s)? This will overwrite current data.`)) return;
+      // backups made before the weekends tab have no weekends: keep the current ones
+      if (!parsed.weekends && S.weekends) parsed.weekends = S.weekends;
       S = parsed;
+      resetWeekendForm();
       persist();
       updateHeader();
       applyLang();
@@ -3571,6 +3686,179 @@ function delBudgetExp(i) {
   if (!t.budget) return;
   t.budget.expenses.splice(i, 1);
   persist(); renderBudget();
+}
+
+// ── WEEKENDS ──────────────────────────────────────────────────
+const WK_FIELDS = ['dest','price','vac','notes','start','end','outDep','outArr','retDep','retArr'];
+const WK_CURRENCIES = {ILS:'₪', USD:'$', EUR:'€'};
+const WK_DAY = 86400000;
+let _wkEdit = null; // id of the weekend being edited
+
+function getWeekends() {
+  if (!S.weekends || !Array.isArray(S.weekends.items)) S.weekends = {items: []};
+  const w = S.weekends;
+  if (!WK_CURRENCIES[w.currency]) w.currency = 'ILS';
+  if (!w.sort) w.sort = 'price';
+  // Guesses, editable on screen: when a flight day does not cost a vacation day
+  if (!w.lateDep) w.lateDep = '18:00';
+  if (!w.earlyArr) w.earlyArr = '08:00';
+  return w;
+}
+
+// Timestamps are built in UTC so daylight saving never shifts a day
+function wkTime(date, time) { return Date.parse(`${date}T${time || '00:00'}:00Z`); }
+
+function weekendInfo(o, w) {
+  const start = wkTime(o.start), end = wkTime(o.end);
+  const outNext = !!(o.outDep && o.outArr && o.outArr < o.outDep);
+  const retNext = !!(o.retDep && o.retArr && o.retArr < o.retDep);
+  const home = end + (retNext ? WK_DAY : 0);
+  let auto = 0, hasSat = false;
+  for (let d = start; d <= home; d += WK_DAY) {
+    const wd = new Date(d).getUTCDay();
+    if (wd === 6) hasSat = true;
+    if (wd === 6 || (wd === 5 && !w.friWork)) continue;
+    if (d === start && o.outDep && o.outDep >= w.lateDep) continue;
+    if (d === home && home > start && o.retArr && o.retArr <= w.earlyArr) continue;
+    auto++;
+  }
+  const nights = Math.round((end - start) / WK_DAY);
+  const stay = o.outArr && o.retDep
+    ? (wkTime(o.end, o.retDep) - wkTime(o.start, o.outArr) - (outNext ? WK_DAY : 0)) / 3600000
+    : null;
+  const manual = o.vac !== null && o.vac !== undefined;
+  return {o, start, end, outNext, retNext, nights, stay, manual, vac: manual ? o.vac : auto, isWeekend: hasSat && nights <= 4};
+}
+
+function sortWeekends(rows, sort) {
+  const price = r => r.o.price ?? Infinity;
+  const keys = {
+    price: price,
+    vac:   r => r.vac,
+    stay:  r => r.stay === null ? Infinity : -r.stay,
+    date:  r => r.start,
+  };
+  const order = [keys[sort] || price, price, keys.vac, keys.stay, keys.date];
+  return rows.sort((a, b) => {
+    for (const k of order) {
+      const x = k(a), y = k(b);
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  });
+}
+
+function renderWeekends() {
+  const l = L().wk, w = getWeekends();
+  document.getElementById('tab-weekends').dir = L().dir;
+  WK_FIELDS.forEach(f => document.getElementById('wk-lbl-'+f).textContent = l.fields[f]);
+  document.getElementById('wk-form-title').textContent = _wkEdit ? l.edit_title : l.add_title;
+  document.getElementById('wk-save').textContent = _wkEdit ? l.save : l.add;
+  document.getElementById('wk-cancel').textContent = l.cancel;
+  document.getElementById('wk-cancel').style.display = _wkEdit ? '' : 'none';
+  document.getElementById('wk-error').textContent = '';
+
+  const area = document.getElementById('weekends-area');
+  const assumeOpen = !!area.querySelector('details[open]');
+  const rows = sortWeekends(w.items.map(o => weekendInfo(o, w)), w.sort);
+  const cheapest = Math.min(...rows.map(r => r.o.price ?? Infinity));
+  const locale = curLang === 'he' ? 'he-IL' : 'en-GB';
+  const day = ms => new Date(ms).toLocaleDateString(locale, {weekday:'short', day:'numeric', month:'numeric', year:'2-digit', timeZone:'UTC'});
+  const flight = (dep, arr, next) => dep || arr
+    ? `<div>${l.dep} ${esc(dep) || '—'}</div><div class="wk-sub">${l.arr} ${esc(arr) || '—'} ${next ? l.next_day : ''}</div>`
+    : '—';
+  const opts = (map, cur) => Object.entries(map).map(([k,v]) => `<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('');
+
+  const table = !rows.length
+    ? `<div class="empty-state"><div class="ico">🌴</div><h2>${l.empty}</h2><p>${l.empty_sub}</p></div>`
+    : `<div class="log-block"><table class="log-table wk-table">
+        <thead><tr>${l.th.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((r, i) => {
+          const o = r.o, idx = w.items.indexOf(o);
+          const hasPrice = o.price !== null && o.price !== undefined;
+          return `<tr>
+            <td class="wk-rank">${i+1}</td>
+            <td data-label="${l.th[1]}"><div><strong>${esc(o.dest)}</strong>${o.notes ? `<div class="wk-sub">${esc(o.notes)}</div>` : ''}</div></td>
+            <td data-label="${l.th[2]}"><div>${day(r.start)} – ${day(r.end)}<div class="wk-sub">${l.nights(r.nights)}</div>${r.isWeekend ? '' : `<div class="wk-warn">⚠ ${l.not_weekend}</div>`}</div></td>
+            <td data-label="${l.th[3]}"><div>${hasPrice ? `<span class="wk-price" dir="ltr">${WK_CURRENCIES[w.currency]}${Number(o.price).toLocaleString('en-US')}</span>` : l.no_price}${hasPrice && o.price === cheapest ? ` <span class="status-badge ready">${l.cheapest}</span>` : ''}</div></td>
+            <td data-label="${l.th[4]}"><div><strong>${Number(r.vac)}</strong>${r.manual ? `<div class="wk-sub">${l.manual}</div>` : ''}</div></td>
+            <td data-label="${l.th[5]}"><div>${flight(o.outDep, o.outArr, r.outNext)}</div></td>
+            <td data-label="${l.th[6]}"><div>${flight(o.retDep, o.retArr, r.retNext)}</div></td>
+            <td data-label="${l.th[7]}"><div>${r.stay === null ? l.no_times : l.stay(Math.round(r.stay))}</div></td>
+            <td class="wk-row-acts">
+              <button class="btn btn-xs btn-ghost" onclick="editWeekend(${idx})">${l.edit}</button>
+              <button class="btn btn-xs btn-danger" onclick="delWeekend(${idx})">${l.del}</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+
+  area.innerHTML = `
+    <div class="wk-bar">
+      <label>${l.sort} <select id="wk-sort" onchange="upWeekendSetting('sort',this.value)">${opts(l.sorts, w.sort)}</select></label>
+      <label>${l.currency} <select id="wk-currency" onchange="upWeekendSetting('currency',this.value)">${opts(WK_CURRENCIES, w.currency)}</select></label>
+    </div>
+    ${table}
+    <details class="hint wk-assume"${assumeOpen ? ' open' : ''}>
+      <summary>${l.assume}</summary>
+      <ul>${l.assume_list.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="wk-bar">
+        <label><input type="checkbox" id="wk-fri"${w.friWork ? ' checked' : ''} onchange="upWeekendSetting('friWork',this.checked)"> ${l.fri}</label>
+        <label>${l.late} <input type="time" id="wk-late" value="${esc(w.lateDep)}" onchange="upWeekendSetting('lateDep',this.value)"></label>
+        <label>${l.early} <input type="time" id="wk-early" value="${esc(w.earlyArr)}" onchange="upWeekendSetting('earlyArr',this.value)"></label>
+      </div>
+    </details>`;
+}
+
+function upWeekendSetting(key, value) {
+  getWeekends()[key] = value;
+  persist(); renderWeekends();
+}
+
+function saveWeekend(event) {
+  event.preventDefault();
+  const l = L().wk, w = getWeekends(), o = {};
+  const fail = msg => { document.getElementById('wk-error').textContent = msg; };
+  for (const f of WK_FIELDS) {
+    const el = document.getElementById('wk-'+f);
+    if (el.validity.badInput) return fail(el.type === 'number' ? l.err_num : l.err_dates);
+    o[f] = el.value.trim();
+  }
+  if (!o.dest) return fail(l.err_dest);
+  if (!o.start || !o.end) return fail(l.err_dates);
+  for (const f of ['price','vac']) {
+    o[f] = o[f] === '' ? null : Number(o[f]);
+    if (o[f] !== null && !(o[f] >= 0)) return fail(l.err_num);
+  }
+  const info = weekendInfo(o, w);
+  if (info.end < info.start || (info.stay !== null && info.stay <= 0)) return fail(l.err_order);
+
+  const idx = w.items.findIndex(x => x.id === _wkEdit);
+  if (_wkEdit && idx !== -1) w.items[idx] = {id: _wkEdit, ...o};
+  else w.items.push({id: uid(), ...o});
+  persist(); resetWeekendForm();
+}
+
+function resetWeekendForm() {
+  _wkEdit = null;
+  document.getElementById('wk-form').reset();
+  renderWeekends();
+}
+
+function editWeekend(i) {
+  const o = getWeekends().items[i]; if(!o) return;
+  _wkEdit = o.id;
+  WK_FIELDS.forEach(f => document.getElementById('wk-'+f).value = o[f] ?? '');
+  renderWeekends();
+  document.getElementById('wk-form').scrollIntoView({block: 'center'});
+  document.getElementById('wk-dest').focus({preventScroll: true});
+}
+
+function delWeekend(i) {
+  const w = getWeekends(), o = w.items[i]; if(!o) return;
+  if (!confirm(L().wk.del_confirm(o.dest))) return;
+  w.items.splice(i, 1);
+  persist();
+  if (_wkEdit === o.id) resetWeekendForm(); else renderWeekends();
 }
 
 // ── INIT ──────────────────────────────────────────────────────
